@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz des verbes espagnols</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f4f4; padding:20px; }
+    .card { background:#fff; padding:20px; max-width:520px; margin:auto; border-radius:8px; box-shadow:0 2px 6px rgba(0,0,0,0.2);} 
+    h1 { text-align:center; }
+    select, input, button { width:100%; padding:10px; margin-top:10px; }
+    .result { margin-top:15px; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Quiz – verbes espagnols</h1>
+
+    <p><strong>Verbe :</strong> <span id="verbe"></span></p>
+    <p><strong>Pronom :</strong> <span id="pronom"></span></p>
+
+    <label>Temps :</label>
+    <select id="temps">
+      <option value="pc">Passé composé</option>
+      <option value="futur">Futur</option>
+      <option value="subj">Subjonctif présent</option>
+    </select>
+
+    <input type="text" id="reponse" placeholder="Conjugaison complète">
+    <button onclick="verifier()">Vérifier</button>
+    <button onclick="nouveau()">Suivant</button>
+
+    <div class="result" id="resultat"></div>
+  </div>
+
+<script>
+const verbes = {
+  hacer: { pc:['he hecho','has hecho','ha hecho','hemos hecho','habéis hecho','han hecho'], futur:['haré','harás','hará','haremos','haréis','harán'], subj:['haga','hagas','haga','hagamos','hagáis','hagan'] },
+  decir: { pc:['he dicho','has dicho','ha dicho','hemos dicho','habéis dicho','han dicho'], futur:['diré','dirás','dirá','diremos','diréis','dirán'], subj:['diga','digas','diga','digamos','digáis','digan'] },
+  volver: { pc:['he vuelto','has vuelto','ha vuelto','hemos vuelto','habéis vuelto','han vuelto'], futur:['volveré','volverás','volverá','volveremos','volveréis','volverán'], subj:['vuelva','vuelvas','vuelva','volvamos','volváis','vuelvan'] },
+  romper: { pc:['he roto','has roto','ha roto','hemos roto','habéis roto','han roto'], futur:['romperé','romperás','romperá','romperemos','romperéis','romperán'], subj:['rompa','rompas','rompa','rompamos','rompáis','rompan'] },
+  ver: { pc:['he visto','has visto','ha visto','hemos visto','habéis visto','han visto'], futur:['veré','verás','verá','veremos','veréis','verán'], subj:['vea','veas','vea','veamos','veáis','vean'] },
+  escribir: { pc:['he escrito','has escrito','ha escrito','hemos escrito','habéis escrito','han escrito'], futur:['escribiré','escribirás','escribirá','escribiremos','escribiréis','escribirán'], subj:['escriba','escribas','escriba','escribamos','escribáis','escriban'] },
+  abrir: { pc:['he abierto','has abierto','ha abierto','hemos abierto','habéis abierto','han abierto'], futur:['abriré','abrirás','abrirá','abriremos','abriréis','abrirán'], subj:['abra','abras','abra','abramos','abráis','abran'] },
+  poner: { pc:['he puesto','has puesto','ha puesto','hemos puesto','habéis puesto','han puesto'], futur:['pondré','pondrás','pondrá','pondremos','pondréis','pondrán'], subj:['ponga','pongas','ponga','pongamos','pongáis','pongan'] },
+  morir: { pc:['he muerto','has muerto','ha muerto','hemos muerto','habéis muerto','han muerto'], futur:['moriré','morirás','morirá','moriremos','moriréis','morirán'], subj:['muera','mueras','muera','muramos','muráis','mueran'] },
+  cubrir: { pc:['he cubierto','has cubierto','ha cubierto','hemos cubierto','habéis cubierto','han cubierto'], futur:['cubriré','cubrirás','cubrirá','cubriremos','cubriréis','cubrirán'], subj:['cubra','cubras','cubra','cubramos','cubráis','cubran'] },
+  satisfacer: { pc:['he satisfecho','has satisfecho','ha satisfecho','hemos satisfecho','habéis satisfecho','han satisfecho'], futur:['satisfaré','satisfarás','satisfará','satisfaremos','satisfaréis','satisfarán'], subj:['satisfaga','satisfagas','satisfaga','satisfagamos','satisfagáis','satisfagan'] },
+  estar: { pc:['he estado','has estado','ha estado','hemos estado','habéis estado','han estado'], futur:['estaré','estarás','estará','estaremos','estaréis','estarán'], subj:['esté','estés','esté','estemos','estéis','estén'] },
+  dar: { pc:['he dado','has dado','ha dado','hemos dado','habéis dado','han dado'], futur:['daré','darás','dará','daremos','daréis','darán'], subj:['dé','des','dé','demos','deis','den'] },
+  ser: { pc:['he sido','has sido','ha sido','hemos sido','habéis sido','han sido'], futur:['seré','serás','será','seremos','seréis','serán'], subj:['sea','seas','sea','seamos','seáis','sean'] },
+  tener: { pc:['he tenido','has tenido','ha tenido','hemos tenido','habéis tenido','han tenido'], futur:['tendré','tendrás','tendrá','tendremos','tendréis','tendrán'], subj:['tenga','tengas','tenga','tengamos','tengáis','tengan'] },
+  venir: { pc:['he venido','has venido','ha venido','hemos venido','habéis venido','han venido'], futur:['vendré','vendrás','vendrá','vendremos','vendréis','vendrán'], subj:['venga','vengas','venga','vengamos','vengáis','vengan'] },
+  salir: { pc:['he salido','has salido','ha salido','hemos salido','habéis salido','han salido'], futur:['saldré','saldrás','saldrá','saldremos','saldréis','saldrán'], subj:['salga','salgas','salga','salgamos','salgáis','salgan'] },
+  oir: { pc:['he oído','has oído','ha oído','hemos oído','habéis oído','han oído'], futur:['oiré','oirás','oirá','oiremos','oiréis','oirán'], subj:['oiga','oigas','oiga','oigamos','oigáis','oigan'] },
+  traer: { pc:['he traído','has traído','ha traído','hemos traído','habéis traído','han traído'], futur:['traeré','traerás','traerá','traeremos','traeréis','traerán'], subj:['traiga','traigas','traiga','traigamos','traigáis','traigan'] },
+  ir: { pc:['he ido','has ido','ha ido','hemos ido','habéis ido','han ido'], futur:['iré','irás','irá','iremos','iréis','irán'], subj:['vaya','vayas','vaya','vayamos','vayáis','vayan'] },
+  saber: { pc:['he sabido','has sabido','ha sabido','hemos sabido','habéis sabido','han sabido'], futur:['sabré','sabrás','sabrá','sabremos','sabréis','sabrán'], subj:['sepa','sepas','sepa','sepamos','sepáis','sepan'] },
+  poder: { pc:['he podido','has podido','ha podido','hemos podido','habéis podido','han podido'], futur:['podré','podrás','podrá','podremos','podréis','podrán'], subj:['pueda','puedas','pueda','podamos','podáis','puedan'] },
+  querer: { pc:['he querido','has querido','ha querido','hemos querido','habéis querido','han querido'], futur:['querré','querrás','querrá','querremos','querréis','querrán'], subj:['quiera','quieras','quiera','queramos','queráis','quieran'] },
+  valer: { pc:['he valido','has valido','ha valido','hemos valido','habéis valido','han valido'], futur:['valdré','valdrás','valdrá','valdremos','valdréis','valdrán'], subj:['valga','valgas','valga','valgamos','valgáis','valgan'] }
+};
+
+const pronoms = ['yo','tú','él/ella','nosotros','vosotros','ellos'];
+let verbesRestants = Object.keys(verbes);
+let verbeActuel = '';
+let indexPronom = 0;
+
+function nouveau() {
+  if (verbesRestants.length === 0) verbesRestants = Object.keys(verbes);
+  const i = Math.floor(Math.random() * verbesRestants.length);
+  verbeActuel = verbesRestants.splice(i,1)[0];
+  indexPronom = Math.floor(Math.random() * 6);
+  document.getElementById('verbe').textContent = verbeActuel;
+  document.getElementById('pronom').textContent = pronoms[indexPronom];
+  document.getElementById('reponse').value = '';
+  document.getElementById('resultat').textContent = '';
+}
+
+function verifier() {
+  const temps = document.getElementById('temps').value;
+  const rep = document.getElementById('reponse').value.trim().toLowerCase();
+  const bonne = verbes[verbeActuel][temps][indexPronom];
+  document.getElementById('resultat').textContent = rep === bonne ? '✅ Correct !' : '❌ Faux. Réponse : ' + bonne;
+}
+
+nouveau();
+</script>
+</body>
+</html>
